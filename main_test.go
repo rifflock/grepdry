@@ -101,6 +101,16 @@ func TestGolden(t *testing.T) {
 	mustRun(t, 0, dir, "check")
 }
 
+func TestIndexLeadingListItems(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+	write(t, dir, "f.sql", "-- 1. Returns the display value\n-- 2. An example uses it.\nCREATE FUNCTION display_value() RETURNS integer AS $$ SELECT 1 $$ LANGUAGE SQL;\n")
+	write(t, dir, "label.ts", "/**\n * 2) Returns the card label. More detail.\n * 3) An example uses it.\n */\nexport function label(): string { return 'label' }\n")
+	mustRun(t, 0, dir, "init")
+	contains(t, read(t, dir, indexDir+"/sql.txt"), "f.sql · display_value() → integer · Returns the display value\n")
+	contains(t, read(t, dir, indexDir+"/ts-functions.txt"), "label.ts · label(): string · Returns the card label.\n")
+}
+
 func TestCheckFindsStaleFiles(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()

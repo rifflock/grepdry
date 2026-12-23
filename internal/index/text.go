@@ -185,7 +185,8 @@ func stripTickets(text string, ticket *regexp.Regexp) string {
 }
 
 // firstParagraph returns the first run of lines that contain words, each on one line.
-// Blank lines, dividers such as "-----" and list items separate paragraphs. A leading
+// Blank lines, dividers such as "-----" and later list items separate paragraphs.
+// An opening list item's text can start the paragraph, without its marker. A leading
 // line that holds only a ticket reference is skipped, and so is one that holds only a
 // URL when text follows it.
 func firstParagraph(doc string, ticket *regexp.Regexp) []string {
@@ -193,6 +194,11 @@ func firstParagraph(doc string, ticket *regexp.Regexp) []string {
 	url := ""
 	for _, line := range strings.Split(doc, "\n") {
 		line = collapse(line)
+		if len(lines) == 0 {
+			if marker := listItem.FindStringIndex(line); marker != nil {
+				line = line[marker[1]:]
+			}
+		}
 		words := strings.IndexFunc(line, isWordRune) >= 0
 		switch {
 		case len(lines) == 0 && words && stripTickets(line, ticket) == "":
