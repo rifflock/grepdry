@@ -40,7 +40,11 @@ func Render(name string, v Vars) (string, bool) {
 	for _, f := range v.Index {
 		list.WriteString("- `" + f.Path + "`: " + f.About + "\n")
 	}
-	return strings.NewReplacer("{{outDir}}", v.OutDir, "{{regenerate}}", v.Regenerate, "{{version}}", v.Version,
+	installRef := v.Version // the installer from the same release, or the newest one
+	if v.Version == "latest" {
+		installRef = "main"
+	}
+	return strings.NewReplacer("{{installRef}}", installRef, "{{outDir}}", v.OutDir, "{{regenerate}}", v.Regenerate, "{{version}}", v.Version,
 		"{{files}}", strings.TrimSuffix(list.String(), "\n"), "{{examples}}", examples(v)).Replace(string(raw)), true
 }
 

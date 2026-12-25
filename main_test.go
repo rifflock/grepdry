@@ -513,3 +513,16 @@ func TestFixturesAreSkipped(t *testing.T) {
 		}
 	}
 }
+
+// Only a tagged release has binaries for the CI snippet to install.
+func TestReleaseVersion(t *testing.T) {
+	for ver, want := range map[string]bool{
+		"v0.1.1": true, "v1.20.3": true, "dev": false, "v0.1.1-test": false,
+		"v0.0.0-20261221201538-d2f808446b4d": false, "v0.1.1-0.20261224000000-abcdef123456": false,
+		"v0.0.0-20261221201538-d2f808446b4d+dirty": false,
+	} {
+		if got := releaseVersion.MatchString(ver); got != want {
+			t.Errorf("releaseVersion(%q) = %v, want %v", ver, got, want)
+		}
+	}
+}

@@ -11,6 +11,7 @@ import (
 	"os/exec"
 	"path"
 	"path/filepath"
+	"regexp"
 	"runtime/debug"
 	"strings"
 
@@ -87,8 +88,9 @@ func run(args []string, stdout, stderr io.Writer) int {
 			return fail(err)
 		}
 		v := templates.Vars{OutDir: c.OutDir, Regenerate: c.RegenerateCommand, Version: "latest"}
-		// A local build ("v0.0.0-…+dirty") can't be installed, so it keeps @latest.
-		if ver := currentVersion(); strings.HasPrefix(ver, "v") && !strings.Contains(ver, "+") {
+		// Only a release has binaries to install. A local build ("v0.0.0-…+dirty") or a
+		// go install of a commit (a pseudo-version) keeps the latest release.
+		if ver := currentVersion(); releaseVersion.MatchString(ver) {
 			v.Version = ver
 		}
 		for _, a := range c.Areas {
@@ -252,6 +254,9 @@ func countEntries(file string) int {
 	}
 	return n
 }
+
+// releaseVersion matches a tagged release, such as v0.1.1, and not a pseudo-version.
+var releaseVersion = regexp.MustCompile(`^v\d+\.\d+\.\d+$`)
 
 // currentVersion returns the release version, or the module version of a go install.
 func currentVersion() string {

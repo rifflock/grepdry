@@ -21,13 +21,22 @@ There is no server, model or API key. Any agent that can run grep can use it.
 ## Quick start
 
 ```sh
-go install github.com/rifflock/grepdry@latest
+curl -fsSL https://raw.githubusercontent.com/rifflock/grepdry/main/install.sh | sh
 
 cd your-repo
 grepdry init                            # detects languages and builds the index
 grepdry snippet agents >> AGENTS.md     # or CLAUDE.md: tells agents to search first
 grepdry snippet ci > .github/workflows/code-index.yml
 ```
+
+The installer puts a prebuilt `grepdry` in `~/.local/bin` (set `GREPDRY_INSTALL_DIR` to
+change that) after checking it against the release's checksums. Pass a version to pin one:
+`sh -s -- v0.1.1`. You can also:
+
+- download the archive for your system from [Releases](https://github.com/rifflock/grepdry/releases).
+  There are builds for Linux and macOS, on Intel and ARM. On macOS, a binary downloaded in a browser is blocked until you run
+  `xattr -d com.apple.quarantine grepdry`, because it isn't signed.
+- build it with Go 1.24 or newer, which is also the way for now on Windows: `go install github.com/rifflock/grepdry@latest`.
 
 Run `grepdry generate` after you add, rename or re-document code, and commit the result.
 
